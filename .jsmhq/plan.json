@@ -5,7 +5,110 @@
       "title": "Backlog",
       "status": "active",
       "order": 0
+    },
+    {
+      "id": "P0S",
+      "title": "Phase 0 — Setup",
+      "status": "active",
+      "order": 1
     }
   ],
-  "tasks": []
+  "tasks": [
+    {
+      "id": "P0S-T01",
+      "boardId": "P0S",
+      "title": "Monorepo skeleton",
+      "ownerId": "nora",
+      "status": "in-review",
+      "needs": [],
+      "prNumber": 2,
+      "description": "Set up the pnpm monorepo so later tasks only add code. Read project.md §3 and §10.\nSteps:\n1. Root: package.json (private, packageManager pinned), pnpm-workspace.yaml (apps/*, packages/*), tsconfig.base.json (strict, no implicit any), .gitignore (node_modules, .next, dist, .env*, keep .env.example), .nvmrc, Prettier/ESLint config (flat config, typescript-eslint, no-explicit-any as error), Vitest root config.\n2. Root scripts: `typecheck`, `lint`, `test`, `build`, `dev` run across workspaces (pnpm -r). `db:types` may be a placeholder script that prints it needs SUPABASE_ACCESS_TOKEN.\n3. packages/shared: package `@askwell/shared`, exports `APP_NAME = \"Askwell\"` from src/index.ts, plus one Vitest test.\n4. packages/db: package `@askwell/db`, empty src/index.ts and a placeholder `types.ts` (no tables yet). No pglite helper yet (Phase 1).\n5. Keep apps/web and apps/widget out of this task (next tasks).\nAdd a new dependency only if needed; name each in the PR body.",
+      "files": [
+        "package.json",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "tsconfig.base.json",
+        ".gitignore",
+        ".nvmrc",
+        "eslint.config.mjs",
+        ".prettierrc*",
+        "vitest.config.ts",
+        "packages/shared/**",
+        "packages/db/**"
+      ],
+      "doneWhen": "`pnpm install` works from a clean checkout. `pnpm typecheck`, `pnpm lint`, `pnpm test` pass (shared has 1 passing test). `.env` is ignored by git.",
+      "note": null
+    },
+    {
+      "id": "P0S-T02",
+      "boardId": "P0S",
+      "title": "Next.js app with Tailwind",
+      "ownerId": null,
+      "status": "todo",
+      "needs": [
+        "P0S-T01"
+      ],
+      "prNumber": null,
+      "description": "Create apps/web: Next.js (App Router) + TypeScript strict + Tailwind. Read project.md §3, §10 and §13 (Design, only for base fonts/colors; no real UI yet).\nSteps:\n1. Scaffold apps/web as `@askwell/web`, extending tsconfig.base.json, depending on `@askwell/shared`.\n2. Home page `/` is a minimal static page showing `APP_NAME` from `@askwell/shared` (never hardcode) and a one-line tagline. No auth, no Supabase, no Clerk yet.\n3. Wire `dev`, `build`, `typecheck`, `lint` scripts so the root commands cover it.\n4. One Vitest test (e.g. the home page renders the app name).\n5. Add `apps/web/vercel.json` only if needed. Vercel will use apps/web as the root directory with the monorepo; note in the PR body the exact Vercel settings the product owner needs (root directory, install/build command, Node version).",
+      "files": [
+        "apps/web/**",
+        "pnpm-lock.yaml"
+      ],
+      "doneWhen": "`pnpm dev` serves the home page showing \"Askwell\" (from APP_NAME). `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` all pass from the repo root. PR body lists the Vercel settings.",
+      "note": null
+    },
+    {
+      "id": "P0S-T03",
+      "boardId": "P0S",
+      "title": "Widget loader stub",
+      "ownerId": null,
+      "status": "todo",
+      "needs": [
+        "P0S-T02"
+      ],
+      "prNumber": null,
+      "description": "Create apps/widget: vanilla TypeScript bundled to one file `dist/widget.js`. Read project.md §3 and §10. The real loader comes in Phase 2; this task only proves the build.\nSteps:\n1. Package `@askwell/widget`, no runtime dependencies, bundler of your choice (esbuild or tsup), output a single minified IIFE to dist/widget.js.\n2. src/index.ts: a stub that does nothing visible (e.g. exports a no-op init and logs nothing). No fetches.\n3. Scripts `build`, `typecheck`, `lint`, `test` wired to the root commands.\n4. A size check in the build or a test that fails if dist/widget.js is over 5 kb.\n5. One Vitest test.\nName the bundler dependency in the PR body.",
+      "files": [
+        "apps/widget/**",
+        "pnpm-lock.yaml"
+      ],
+      "doneWhen": "`pnpm build` produces apps/widget/dist/widget.js under 5 kb. `pnpm typecheck`, `pnpm lint`, `pnpm test` pass from the repo root.",
+      "note": null
+    },
+    {
+      "id": "P0S-T04",
+      "boardId": "P0S",
+      "title": ".env.example",
+      "ownerId": null,
+      "status": "todo",
+      "needs": [
+        "P0S-T03"
+      ],
+      "prNumber": null,
+      "description": "Add `.env.example` at the repo root listing every variable in project.md §11, with no values, grouped with a short comment per group (who uses it, public or server-only). Read §11. Variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, OPENAI_API_KEY, CLERK_WEBHOOK_SIGNING_SECRET, ARCJET_KEY, NEXT_PUBLIC_POSTHOG_KEY, NEXT_PUBLIC_POSTHOG_HOST, NEXT_PUBLIC_APP_URL, LANDING_WIDGET_KEY. Also add a short README.md section \"Environment\" saying copy to `.env` (never commit) and which Vercel environment uses which Supabase project. Confirm `.env` is still gitignored and `.env.example` is not.",
+      "files": [
+        ".env.example",
+        "README.md"
+      ],
+      "doneWhen": "`.env.example` contains all 12 variables from §11 with empty values. `git check-ignore .env` matches; `git check-ignore .env.example` does not. No secret values anywhere.",
+      "note": null
+    },
+    {
+      "id": "P0S-T05",
+      "boardId": "P0S",
+      "title": "Vercel preview check",
+      "ownerId": null,
+      "status": "todo",
+      "needs": [
+        "P0S-T04"
+      ],
+      "prNumber": null,
+      "description": "Prove the deploy path. Do this only after the product owner has connected Vercel (imported the repo, automatic promotion off, `*.vercel.app` allowed in your sandbox, `VERCEL_AUTOMATION_BYPASS_SECRET` in your env file). If any of that is missing, stop and ask (see CLAUDE.md).\nSteps:\n1. New branch from main. Add a \"Getting started\" section to README.md: the root commands (install, dev, typecheck, lint, test, build) and a line on how previews work.\n2. Open a PR. Get the preview URL from GitHub (Vercel comment or deployment status), never from the branch name. Wait for the deployment to succeed.\n3. Request the home page with the header `x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET`. Confirm HTTP 200 and that it shows the app name.\n4. Put the preview URL and the result in the PR body, with the done-when list checked.",
+      "files": [
+        "README.md"
+      ],
+      "doneWhen": "The PR has a Vercel preview URL, the home page loads on it (200, shows \"Askwell\"), and the PR body records the URL and result.",
+      "note": null
+    }
+  ]
 }
